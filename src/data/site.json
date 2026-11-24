@@ -1,0 +1,15 @@
+{
+  "name": "Justin Favet",
+  "location": "Portland, Oregon",
+  "title": "Justin Favet",
+  "description": "Justin Favet studied business at Oregon State and builds the tools he wishes existed, for live music, movies, cooking and more. Based in Portland, Oregon.",
+  "intro": "I studied business at Oregon State, and I build the tools I wish existed: a Portland show finder tuned to my listening history, a showtimes site for my neighborhood theater, a cooking plan that works backward from dinner. I also take a lot of photos.",
+  "about": [
+    "I'm based in Portland, Oregon. My background is business, not computer science, and that's the angle I bring: I start with a real annoyance in my own week, work out what a better version looks like, and keep going until it's something I actually use every day.",
+    "I'm looking for work where that habit is the job: turning messy, manual processes into tools people like using."
+  ],
+  "email": "justin@favet.net",
+  "links": [
+    { "label": "GitHub", "url": "https://github.com/favet" }
+  ]
+}

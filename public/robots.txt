@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://favet.net/sitemap-index.xml

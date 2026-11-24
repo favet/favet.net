@@ -1,0 +1,65 @@
+---
+import site from '../data/site.json';
+import { getCollection } from 'astro:content';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = site.description } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name}, Portland, Oregon`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/og.png', Astro.site);
+
+const hasPhotos = (await getCollection('photos')).length > 0;
+const resume = (await getCollection('pages', (p) => p.id === 'resume' && !p.data.draft))[0];
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header wrap">
+      <a class="wordmark" href="/" aria-label={`${site.name}, home`}>Justin Favet</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/#projects">Projects</a></li>
+          {hasPhotos && <li><a href="/photos">Photos</a></li>}
+          <li><a href="/#about">About</a></li>
+          {resume && <li><a href="/resume">Resume</a></li>}
+        </ul>
+      </nav>
+    </header>
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+    <footer class="site-footer wrap">
+      <p class="footer-cta">Say hello: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <ul class="footer-links">
+        {site.links.map((l) => <li><a href={l.url} rel="me">{l.label}</a></li>)}
+        {resume && <li><a href="/resume">Resume</a></li>}
+      </ul>
+      <p class="fine">© {year} {site.name} · Made in {site.location}. No trackers, no cookies.</p>
+    </footer>
+  </body>
+</html>

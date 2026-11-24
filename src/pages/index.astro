@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectList from '../components/ProjectList.astro';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import site from '../data/site.json';
+
+const allPhotos = await getCollection('photos');
+const featured = allPhotos.filter((p) => p.data.featured);
+const strip = (featured.length ? featured : allPhotos).slice(0, 8);
+---
+<Base>
+  <section class="hero" aria-labelledby="hello">
+    <p class="eyebrow">{site.location}</p>
+    <h1 id="hello">Hi, I'm Justin<span class="dot">.</span></h1>
+    <div class="intro-wrap">
+      <p class="intro">{site.intro}</p>
+    </div>
+    <p class="actions">
+      <a class="button" href="#projects">See what I've built</a>
+      <a href={`mailto:${site.email}`}>Get in touch</a>
+    </p>
+  </section>
+
+  <section id="projects" aria-labelledby="projects-h">
+    <h2 id="projects-h" class="eyebrow">Things I've built</h2>
+    <ProjectList />
+  </section>
+
+  {strip.length > 0 && (
+    <section id="photos" aria-labelledby="photos-h">
+      <h2 id="photos-h" class="eyebrow">Photos</h2>
+      <div class="photo-strip">
+        {strip.map((p) => (
+          <figure>
+            <Image src={p.data.src} alt={p.data.alt} widths={[400, 800]} sizes="(min-width: 64rem) 16rem, 50vw" />
+          </figure>
+        ))}
+      </div>
+      <p class="back"><a href="/photos">All photos →</a></p>
+    </section>
+  )}
+
+  <section id="about" class="about" aria-labelledby="about-h">
+    <h2 id="about-h" class="eyebrow">About</h2>
+    {site.about.map((para) => <p>{para}</p>)}
+  </section>
+</Base>

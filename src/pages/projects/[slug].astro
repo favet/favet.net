@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', (p) => !p.data.draft);
+  return projects.map((p) => ({ params: { slug: p.id }, props: { project: p } }));
+}
+const { project } = Astro.props;
+const { Content } = await render(project);
+const host = project.data.url ? new URL(project.data.url).host : null;
+---
+<Base title={project.data.title} description={project.data.summary}>
+  <article>
+    <header class="project-head">
+      <p class="back"><a href="/#projects">← All projects</a></p>
+      <h1>{project.data.title}</h1>
+      <p class="summary">{project.data.summary}</p>
+      <p class="meta">
+        {project.data.url && <a class="button" href={project.data.url}>Visit {host} ↗</a>}
+        {project.data.year && <span>{project.data.year}</span>}
+        {project.data.tools.length > 0 && <span>Built with {project.data.tools.join(', ')}</span>}
+      </p>
+    </header>
+    {project.data.cover && (
+      <Image class="cover" src={project.data.cover} alt={project.data.coverAlt ?? ''} widths={[640, 1280, 1920]} sizes="(min-width: 64rem) 64rem, 100vw" />
+    )}
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>

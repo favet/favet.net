@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+const photos = await getCollection('photos');
+---
+<Base title="Photos" description="Photographs by Justin Favet.">
+  <section class="project-head">
+    <h1>Photos</h1>
+    {photos.length === 0 && <p class="summary">A curated set is on its way.</p>}
+  </section>
+  <div class="photo-grid">
+    {photos.map((p) => (
+      <figure>
+        <Image src={p.data.src} alt={p.data.alt} widths={[480, 960, 1600]} sizes="(min-width: 64rem) 21rem, 100vw" />
+        {p.data.caption && <figcaption>{p.data.caption}</figcaption>}
+      </figure>
+    ))}
+  </div>
+</Base>

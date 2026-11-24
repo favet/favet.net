@@ -1,0 +1,9 @@
+# Curated photos for the site. Add an entry per image:
+# - id: short-unique-name
+#   src: ../assets/photos/short-unique-name.jpg   # path relative to this file
+#   alt: What is in the photo, for screen readers
+#   caption: Optional caption
+#   featured: true                                 # shows in the home page strip
+#
+# The photo sections stay hidden until this list has entries.
+[]
