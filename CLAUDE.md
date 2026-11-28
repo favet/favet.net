@@ -1,6 +1,6 @@
 # favet.net
 
-Justin Favet's personal site. Static Astro site, deployed to Cloudflare Pages from `main`.
+Justin Favet's personal site. Static Astro site, deployed to Cloudflare (a Worker serving static assets) from `main`.
 Most upkeep is done by AI coding agents: keep changes small, keep content out of layout code, and run the checks.
 
 ## Who it's for and the voice
@@ -76,4 +76,12 @@ Before finishing any change: `npm run check && npm run build && npm run linkchec
 
 ## Deploy
 
-Cloudflare Pages project connected to this repo. Build command `npm run build`, output `dist`. Every pull request gets a preview URL; merging to `main` deploys to favet.net. Redirect `www.favet.net` to `favet.net` with a Cloudflare redirect rule (not in this repo).
+- Hosted on Cloudflare as a Worker named `favet-net` that serves the static files in `dist/` (Workers Builds, connected to this repo). Config is `wrangler.jsonc`.
+- Cloudflare runs `npx wrangler deploy` on every push to `main`; wrangler runs `npm run build` itself (the `build.command` in `wrangler.jsonc`) and uploads `dist/`.
+- Pull request branches run `npx wrangler preview` instead, which posts a preview link on the PR. That command refuses to run without the `previews` block in `wrangler.jsonc`, so keep it (it can stay empty).
+- Wrangler is pinned in `devDependencies`; Cloudflare uses that version. Upgrade it deliberately, then run `npx wrangler deploy --dry-run` to confirm the build and asset upload still work.
+- Each commit gets a "Workers Builds: favet-net" GitHub check. It must pass before merging.
+- **Never add `@astrojs/cloudflare` or any server adapter**, and never delete `wrangler.jsonc`. Without that file Cloudflare auto-configures the project as a server app, and the build breaks.
+- The Worker `name` in `wrangler.jsonc` must stay `favet-net` (lowercase letters, digits and dashes only) to match the dashboard.
+- Node version for Cloudflare builds comes from `.node-version`. Astro needs Node 22.23.4 or newer (Cloudflare preinstalls 22.23.4).
+- Custom domains (`favet.net`, `www.favet.net`) are attached in the Cloudflare dashboard on the Worker's Domains tab, not in this repo. The `lux`, `cine` and `wordle` subdomains are separate services and must not be touched.
