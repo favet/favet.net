@@ -11,6 +11,10 @@
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
+  // The live site is also served at favet-net.<account>.workers.dev.
+  "workers_dev": true,
+  // Gives each pull request a preview link on GitHub. Takes effect after the next deploy of main.
+  "preview_urls": true,
   // Pull request builds run `npx wrangler preview`, which requires this block (it can stay empty).
   "previews": {}
 }
