@@ -1,0 +1,54 @@
+---
+// A single-series line chart drawn at build time from src/data/charts/<name>.json.
+// JSON fields: description (read aloud by screen readers), unit, xEnd (label for the right end
+// of the x axis), yMin, yMax, smooth (moving-average window, 1 = none), points: [[x, y], ...].
+interface Props {
+  name: string;
+}
+interface Chart {
+  description: string;
+  unit: string;
+  xEnd: string;
+  yMin: number;
+  yMax: number;
+  smooth?: number;
+  points: [number, number][];
+}
+
+const files = import.meta.glob<Chart>('../data/charts/*.json', { eager: true, import: 'default' });
+const chart = files[`../data/charts/${Astro.props.name}.json`];
+if (!chart) throw new Error(`No chart named "${Astro.props.name}" in src/data/charts/`);
+
+const W = 600;
+const top = 22;
+const base = 180;
+const win = Math.max(1, chart.smooth ?? 1);
+const half = Math.floor(win / 2);
+const ys = chart.points.map((_, i) => {
+  const slice = chart.points.slice(Math.max(0, i - half), i + half + 1);
+  return slice.reduce((s, p) => s + p[1], 0) / slice.length;
+});
+const xMax = chart.points[chart.points.length - 1][0];
+const px = (x: number) => (W * x) / xMax;
+const py = (y: number) => base - ((base - top) * (y - chart.yMin)) / (chart.yMax - chart.yMin);
+const coords = chart.points.map((p, i) => `${px(p[0]).toFixed(1)},${py(ys[i]).toFixed(1)}`);
+const line = `M${coords.join(' L')}`;
+const area = `${line} L${W},${base} L${px(chart.points[0][0]).toFixed(1)},${base} Z`;
+const last = ys[ys.length - 1];
+const gradientId = `fade-${Astro.props.name}`;
+---
+<svg class="chart" viewBox={`0 0 ${W} 212`} role="img" aria-label={chart.description}>
+  <defs>
+    <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" class="chart-fade-top" />
+      <stop offset="1" class="chart-fade-bottom" />
+    </linearGradient>
+  </defs>
+  <path class="chart-area" d={area} fill={`url(#${gradientId})`} />
+  <line class="chart-axis" x1="0" y1={base} x2={W} y2={base} />
+  <path class="chart-line" d={line} />
+  <text x="2" y={base - 10}>{chart.unit} {chart.yMin.toFixed(1)}</text>
+  <text class="chart-end" x={W} y="12" text-anchor="end">{chart.unit} {last.toFixed(1)}</text>
+  <text x="0" y="204">0</text>
+  <text x={W} y="204" text-anchor="end">{chart.xEnd}</text>
+</svg>

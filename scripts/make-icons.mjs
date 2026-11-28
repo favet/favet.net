@@ -27,13 +27,16 @@ header.writeUInt16LE(1, 10); header.writeUInt16LE(32, 12);
 header.writeUInt32LE(png32.length, 14); header.writeUInt32LE(22, 18);
 writeFileSync('public/favicon.ico', Buffer.concat([header, png32]));
 
+// The share image uses the site's own font, read from node_modules so it renders the same everywhere.
+const geist = readFileSync('node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2').toString('base64');
 const og = `
-<div style="width:1200px;height:630px;box-sizing:border-box;padding:80px 90px;background:#fbfaf7;color:#1b1a17;
-  font-family:Georgia,serif;display:flex;flex-direction:column;justify-content:space-between">
-  <div style="font:600 22px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6b675f">favet.net</div>
+<style>@font-face { font-family: Geist; src: url(data:font/woff2;base64,${geist}) format('woff2'); font-weight: 100 900; }</style>
+<div style="width:1200px;height:630px;box-sizing:border-box;padding:84px 96px;background:#0b0b0a;color:#f2f0ea;
+  font-family:Geist,system-ui,sans-serif;display:flex;flex-direction:column;justify-content:space-between">
+  <div style="font:500 22px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#8f8b82">favet.net</div>
   <div>
-    <div style="font-size:96px;font-weight:600;letter-spacing:-.02em;line-height:1">Justin Favet<span style="color:#c2410c">.</span></div>
-    <div style="font-size:38px;color:#4a4740;margin-top:28px;max-width:900px;line-height:1.3">Business grad who builds the tools he wishes existed. ${site.location}.</div>
+    <div style="font-size:112px;font-weight:600;letter-spacing:-.05em;line-height:.95">${site.hello}<br><span style="color:#6e6b64">${site.tagline}</span></div>
+    <div style="font-size:30px;color:#a19e95;margin-top:36px;max-width:960px;line-height:1.35">${site.intro}</div>
   </div>
 </div>`;
 writeFileSync('public/og.png', await shot(og, 1200, 630));

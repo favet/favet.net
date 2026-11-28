@@ -10,9 +10,9 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 ---
 <Base title={entry.data.title} description={entry.data.description}>
-  <section class="project-head">
+  <section class="page-head">
     <h1>{entry.data.title}</h1>
-    {entry.data.pdf && <p class="meta"><a class="button" href={entry.data.pdf}>Download PDF</a></p>}
+    {entry.data.pdf && <p class="page-actions"><a class="button" href={entry.data.pdf}>Download PDF</a></p>}
   </section>
   <div class="prose"><Content /></div>
 </Base>

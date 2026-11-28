@@ -1,35 +1,53 @@
 ---
 import Base from '../layouts/Base.astro';
-import ProjectList from '../components/ProjectList.astro';
+import ProjectCard from '../components/ProjectCard.astro';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import site from '../data/site.json';
 
+const projects = (await getCollection('projects', (p) => !p.data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const featured = projects.filter((p) => p.data.featured);
+const others = projects.filter((p) => !p.data.featured);
+const years = featured.map((p) => p.data.year).filter((y): y is number => Boolean(y));
+const span = years.length
+  ? Math.min(...years) === Math.max(...years) ? `${Math.max(...years)}` : `${Math.min(...years)}–${Math.max(...years)}`
+  : '';
+
 const allPhotos = await getCollection('photos');
-const featured = allPhotos.filter((p) => p.data.featured);
-const strip = (featured.length ? featured : allPhotos).slice(0, 8);
+const starred = allPhotos.filter((p) => p.data.featured);
+const strip = (starred.length ? starred : allPhotos).slice(0, 8);
 ---
 <Base>
   <section class="hero" aria-labelledby="hello">
-    <p class="eyebrow">{site.location}</p>
-    <h1 id="hello">Hi, I'm Justin<span class="dot">.</span></h1>
-    <div class="intro-wrap">
-      <p class="intro">{site.intro}</p>
-    </div>
-    <p class="actions">
-      <a class="button" href="#projects">See what I've built</a>
-      <a href={`mailto:${site.email}`}>Get in touch</a>
-    </p>
+    <h1 id="hello">{site.hello}<br /><span class="dim">{site.tagline}</span></h1>
+    <p class="intro">{site.intro}</p>
   </section>
 
-  <section id="projects" aria-labelledby="projects-h">
-    <h2 id="projects-h" class="eyebrow">Things I've built</h2>
-    <ProjectList />
+  <section id="work" aria-labelledby="work-h">
+    <div class="section-head"><h2 id="work-h">Things I've made</h2><span>{span}</span></div>
+    <div class="cards">
+      {featured.map((p, i) => <ProjectCard project={p} number={i + 1} />)}
+    </div>
   </section>
+
+  {others.length > 0 && (
+    <section id="more" aria-labelledby="more-h">
+      <div class="section-head"><h2 id="more-h">Also made</h2><span>Smaller things</span></div>
+      <ul class="more">
+        {others.map((p) => (
+          <li>
+            <a href={`/projects/${p.id}`}><b>{p.data.title}</b> <span>{p.data.summary}</span></a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
   {strip.length > 0 && (
     <section id="photos" aria-labelledby="photos-h">
-      <h2 id="photos-h" class="eyebrow">Photos</h2>
+      <div class="section-head"><h2 id="photos-h">Photos</h2><a href="/photos">All photos <span aria-hidden="true">→</span></a></div>
       <div class="photo-strip">
         {strip.map((p) => (
           <figure>
@@ -37,12 +55,13 @@ const strip = (featured.length ? featured : allPhotos).slice(0, 8);
           </figure>
         ))}
       </div>
-      <p class="back"><a href="/photos">All photos →</a></p>
     </section>
   )}
 
   <section id="about" class="about" aria-labelledby="about-h">
-    <h2 id="about-h" class="eyebrow">About</h2>
-    {site.about.map((para) => <p>{para}</p>)}
+    <h2 id="about-h">About</h2>
+    <div class="about-text">
+      {site.about.map((para) => <p>{para}</p>)}
+    </div>
   </section>
 </Base>

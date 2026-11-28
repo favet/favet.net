@@ -1,8 +1,8 @@
 ---
 title: CineMagic Showtimes
-url: https://cine.favet.net
-summary: Showtimes for Portland's CineMagic theater, with ratings and a shared watchlist.
-order: 2
+# url: https://cine.favet.net  (runs on the home PC; add the url back once it loads again)
+summary: Showtimes for my neighborhood theater, with ratings and a shared watchlist.
+order: 7
 tools: []
 ---
 
