@@ -1,6 +1,6 @@
 # favet.net
 
-Personal site of Justin Favet. Built with [Astro](https://astro.build), hosted on Cloudflare Pages.
+Personal site of Justin Favet. Built with [Astro](https://astro.build), hosted on Cloudflare (static assets on Workers, see `wrangler.jsonc`).
 
 ```sh
 npm install
