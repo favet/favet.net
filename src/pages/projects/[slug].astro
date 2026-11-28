@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { Image } from 'astro:assets';
+import ProjectMedia from '../../components/ProjectMedia.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -9,23 +9,25 @@ export async function getStaticPaths() {
 }
 const { project } = Astro.props;
 const { Content } = await render(project);
-const host = project.data.url ? new URL(project.data.url).host : null;
+const { title, summary, url, linkLabel, status, year, tools, color, shots, chart, stat } = project.data;
+const host = url ? new URL(url).host : null;
+const statusLabel = status ? status[0].toUpperCase() + status.slice(1) : null;
+const hasMedia = shots.length > 0 || Boolean(chart) || Boolean(stat);
 ---
-<Base title={project.data.title} description={project.data.summary}>
-  <article>
+<Base title={title} description={summary}>
+  <article class={`project c-${color}`}>
+    <p class="back"><a href="/#work"><span aria-hidden="true">←</span> Everything I've made</a></p>
     <header class="project-head">
-      <p class="back"><a href="/#projects">← All projects</a></p>
-      <h1>{project.data.title}</h1>
-      <p class="summary">{project.data.summary}</p>
-      <p class="meta">
-        {project.data.url && <a class="button" href={project.data.url}>Visit {host} ↗</a>}
-        {project.data.year && <span>{project.data.year}</span>}
-        {project.data.tools.length > 0 && <span>Built with {project.data.tools.join(', ')}</span>}
-      </p>
+      <h1>{title}</h1>
+      <p class="project-summary">{summary}</p>
+      <ul class="project-meta">
+        {url && <li><a class="button" href={url}>{linkLabel ?? `Visit ${host}`} <span aria-hidden="true">↗</span></a></li>}
+        {status && <li><span class={`tag tag-${status.replace(' ', '-')}`}>{statusLabel}</span></li>}
+        {year && <li>{year}</li>}
+        {tools.length > 0 && <li>Built with {tools.join(', ')}</li>}
+      </ul>
     </header>
-    {project.data.cover && (
-      <Image class="cover" src={project.data.cover} alt={project.data.coverAlt ?? ''} widths={[640, 1280, 1920]} sizes="(min-width: 64rem) 64rem, 100vw" />
-    )}
+    {hasMedia && <div class="project-media"><ProjectMedia project={project} size="page" /></div>}
     <div class="prose">
       <Content />
     </div>

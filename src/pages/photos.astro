@@ -5,9 +5,8 @@ import { getCollection } from 'astro:content';
 const photos = await getCollection('photos');
 ---
 <Base title="Photos" description="Photographs by Justin Favet.">
-  <section class="project-head">
+  <section class="page-head">
     <h1>Photos</h1>
-    {photos.length === 0 && <p class="summary">A curated set is on its way.</p>}
   </section>
   <div class="photo-grid">
     {photos.map((p) => (

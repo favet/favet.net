@@ -1,0 +1,25 @@
+---
+// A featured project on the home page. The whole card links to the project page; the
+// optional outside link sits on top of it.
+import type { CollectionEntry } from 'astro:content';
+import ProjectMedia from './ProjectMedia.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  number: number;
+}
+const { project, number } = Astro.props;
+const { title, summary, url, linkLabel, status, year, color } = project.data;
+const host = url ? new URL(url).host : null;
+const statusLabel = status ? status[0].toUpperCase() + status.slice(1) : null;
+---
+<article class={`card c-${color}`}>
+  <ProjectMedia project={project} />
+  <div class="card-body">
+    <span class="num">{String(number).padStart(2, '0')}</span>
+    <h3><a class="card-link" href={`/projects/${project.id}`}>{title}</a></h3>
+    {status ? <span class={`tag tag-${status.replace(' ', '-')}`}>{statusLabel}</span> : year && <span class="tag">{year}</span>}
+    <p class="card-summary">{summary}</p>
+    {url && <a class="card-ext" href={url}>{linkLabel ?? `Visit ${host}`} <span aria-hidden="true">→</span></a>}
+  </div>
+</article>

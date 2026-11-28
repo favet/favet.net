@@ -1,0 +1,49 @@
+---
+// The picture for a project: phone screenshots, a line chart, or a big number, in that order of
+// preference. Used on home page cards and on project pages.
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import LineChart from './LineChart.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  size?: 'card' | 'page';
+}
+const { project, size = 'card' } = Astro.props;
+const { shots, chart, stat, facts, title } = project.data;
+const kind = shots.length ? 'shots' : chart ? 'chart' : stat ? 'stat' : 'blank';
+const phoneWidth = size === 'page' ? 300 : 210;
+---
+<div class={`media media-${kind} media-${size}`}>
+  {kind === 'shots' && (
+    <div class={`phones phones-${shots.length}`}>
+      {shots.map((s) => (
+        <Image
+          class="phone"
+          src={s.src}
+          alt={s.alt}
+          widths={[phoneWidth, phoneWidth * 2]}
+          sizes={`${phoneWidth}px`}
+          loading={size === 'page' ? 'eager' : 'lazy'}
+        />
+      ))}
+    </div>
+  )}
+  {kind === 'chart' && chart && <LineChart name={chart} />}
+  {kind === 'stat' && stat && (
+    <div class="stat">
+      <p class="stat-value">{stat.value}<span class="stat-label">{stat.label}</span></p>
+      {stat.squares && (
+        <div class="squares" aria-hidden="true">
+          {Array.from({ length: stat.squares }, () => <i />)}
+        </div>
+      )}
+    </div>
+  )}
+  {kind === 'blank' && <p class="blank" aria-hidden="true">{title}</p>}
+  {kind !== 'shots' && facts.length > 0 && (
+    <ul class="facts">
+      {facts.map((f) => <li><b>{f.value}</b> {f.label}</li>)}
+    </ul>
+  )}
+</div>
