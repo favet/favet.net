@@ -8,7 +8,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "linkcheck": "node scripts/linkcheck.mjs",
-    "deploy": "npx wrangler deploy"
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
@@ -16,6 +16,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "4.169.0"
   }
 }
